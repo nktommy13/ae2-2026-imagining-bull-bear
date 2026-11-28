@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imag(in)ing the Bull and Bear Markets</title>
+<meta name="description" content="Maheu & Song — Melbourne Econometrics Workshop 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/katex.min.css">
+<style>
+:root{
+  --bg:#060a13; --bg2:#0b1220; --ink:#edf1f8; --ink2:#c9d1df; --mute:#94a0b6; --faint:#5b6781;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16); --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --gold:#e9c46a; --gold2:#f4d58d;
+  --mw:#1fb5a3; --lr:#6a82ea; --ms:#d9663f; --bh:#8e97aa;
+  --bear:rgba(239,90,86,.20); --bearInk:#f07a76; --bullInk:#57c98a;
+  --paper:#ffffff; --shadow:0 24px 70px rgba(0,0,0,.55);
+  --grid:rgba(255,255,255,.035);
+}
+:root[data-theme="light"]{
+  --bg:#f4f5f9; --bg2:#ffffff; --ink:#111827; --ink2:#2b3445; --mute:#566079; --faint:#9aa3b6;
+  --line:rgba(10,20,40,.10); --line2:rgba(10,20,40,.18); --card:rgba(255,255,255,.8); --card2:#ffffff;
+  --gold:#a8740a; --gold2:#8a5f00;
+  --mw:#0a8f7e; --lr:#3e63dd; --ms:#d0611f; --bh:#7a8296;
+  --bear:rgba(214,58,52,.13); --bearInk:#c2352f; --bullInk:#1d8a52;
+  --shadow:0 18px 50px rgba(20,30,60,.13);
+  --grid:rgba(10,20,40,.045);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+}
+.num,table.t,svg text,.stat .v{font-feature-settings:"tnum" 1}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+#refs p{margin:0 0 14px;break-inside:avoid}
+body{background:
+  radial-gradient(1100px 700px at 82% 8%, color-mix(in srgb,var(--mw) 9%,transparent), transparent 62%),
+  radial-gradient(900px 650px at 6% 100%, color-mix(in srgb,var(--lr) 8%,transparent), transparent 60%),
+  var(--bg);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 85%);}
+.static *,.static *::before,.static *::after{transition:none!important;animation:none!important}
+
+#deck{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(26px);
+  transition:opacity .6s ease,transform .8s cubic-bezier(.2,.75,.2,1),visibility 0s linear .6s}
+.slide.past{transform:translateY(-26px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .08s,transform .8s cubic-bezier(.2,.75,.2,1) .08s,visibility 0s}
+
+[data-step]{opacity:0;transform:translateY(18px);transition:opacity .55s ease var(--d,0s),transform .75s cubic-bezier(.2,.75,.2,1) var(--d,0s)}
+[data-step].fx-fade{transform:none}
+[data-step].fx-left{transform:translateX(-30px)}
+[data-step].fx-pop{transform:scale(.92)}
+[data-step].shown{opacity:1;transform:none}
+
+/* type */
+.head{position:absolute;left:96px;right:96px;top:58px}
+.kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:34px;height:2px;background:var(--gold);border-radius:2px}
+h1,h2{margin:0;font-weight:750;letter-spacing:-.022em;line-height:1.06}
+h2{font-size:50px;margin-top:14px}
+.mute{color:var(--mute)} .faint{color:var(--faint)} .gold{color:var(--gold)}
+.c-mw{color:var(--mw)} .c-ms{color:var(--ms)} .c-lr{color:var(--lr)} .c-bh{color:var(--bh)}
+b,strong{font-weight:650}
+.cite{color:var(--mute);font-size:.82em;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.paper{background:var(--paper);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:.04em;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.list{margin:0;padding:0;list-style:none}
+.list li{position:relative;padding-left:30px;margin:0 0 18px;font-size:25px;line-height:1.38;color:var(--ink2)}
+.list li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.list.sm li{font-size:22px;margin-bottom:13px}
+.foot{position:absolute;left:96px;right:96px;bottom:44px;font-size:15px;color:var(--faint);letter-spacing:.02em}
+.katex{font-size:1.05em}
+.num{font-variant-numeric:tabular-nums}
+
+/* chrome */
+#progress{position:fixed;left:0;bottom:0;height:3px;width:0;z-index:9;background:linear-gradient(90deg,var(--lr),var(--mw),var(--gold));transition:width .6s cubic-bezier(.2,.7,.2,1)}
+#counter{position:fixed;right:24px;bottom:14px;z-index:9;font:600 13px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.1em}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;font-size:13px;color:var(--faint);transition:opacity 1s;white-space:nowrap}
+#hint kbd{font-family:inherit;border:1px solid var(--line2);border-radius:5px;padding:1px 6px;margin:0 2px}
+
+/* charts */
+svg text{fill:var(--mute);font-family:"Inter",sans-serif;font-size:14px}
+.axis path,.axis line{stroke:var(--line2)}
+.axis text{fill:var(--faint);font-size:14px}
+.gridl line{stroke:var(--line)} .gridl path{display:none}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.s-mw{stroke:var(--mw)} .s-ms{stroke:var(--ms)} .s-lr{stroke:var(--lr)} .s-bh{stroke:var(--bh)} .s-ink{stroke:var(--ink2)}
+.f-mw{fill:var(--mw)} .f-ms{fill:var(--ms)} .f-lr{fill:var(--lr)} .f-bh{fill:var(--bh)}
+.bearband{fill:var(--bear)}
+.bearbar{fill:var(--bearInk)}
+.lbl{font-weight:600;font-size:15px}
+.lbl.mw{fill:var(--mw)} .lbl.ms{fill:var(--ms)} .lbl.lr{fill:var(--lr)} .lbl.bh{fill:var(--bh)}
+.dlab{fill:var(--ink2);font-weight:600;font-size:15px}
+.tip{position:absolute;pointer-events:none;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;color:var(--ink);box-shadow:var(--shadow);opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+.tip .k{color:var(--mute)} .tip .sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.xhair{stroke:var(--line2);stroke-width:1}
+.legend{display:flex;gap:22px;font-size:15px;color:var(--ink2);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.legend i.box{height:12px;width:14px;border-radius:3px}
+
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:22px}
+table.t th{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:right;padding:0 16px 12px;border-bottom:1px solid var(--line2)}
+table.t th:first-child,table.t td:first-child{text-align:left;padding-left:4px}
+table.t td:first-child{white-space:nowrap}
+table.t td{padding:13px 16px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink2);font-variant-numeric:tabular-nums}
+table.t tr.hero td{color:var(--ink);background:color-mix(in srgb,var(--mw) 10%,transparent)}
+table.t tr.hero td:first-child{box-shadow:inset 3px 0 0 var(--mw)}
+table.t td.best{color:var(--gold);font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;vertical-align:-1px}
+
+/* stat tiles */
+.stat .v{font-size:54px;font-weight:750;letter-spacing:-.02em;line-height:1}
+.stat .k{font-size:15px;color:var(--mute);margin-top:8px;letter-spacing:.02em}
+
+/* ---------- S1 title ---------- */
+#s1 .hero{position:absolute;left:0;right:0;bottom:0;height:470px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+#s1 .left{position:absolute;left:110px;top:150px;width:1100px}
+#s1 h1{font-size:96px;letter-spacing:-.035em;line-height:1.0}
+#s1 h1 .in{color:var(--gold);font-weight:600}
+#s1 .sub{margin-top:26px;font-size:26px;color:var(--mute);max-width:900px;line-height:1.4}
+#s1 .rule{width:140px;height:3px;border-radius:3px;margin:40px 0 30px;background:linear-gradient(90deg,var(--gold),transparent)}
+#s1 .au{font-size:28px;font-weight:600}
+#s1 .au span{display:block;font-size:20px;color:var(--mute);font-weight:400;margin-top:6px}
+#s1 .authors{display:flex;gap:70px}
+#s1 .venue{position:absolute;right:110px;top:70px;text-align:right}
+
+/* generic two-col */
+.colL{position:absolute;left:96px;top:250px}
+.colR{position:absolute;top:250px}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ======================= S1 TITLE ======================= -->
+<section class="slide" id="s1">
+  <svg class="hero" id="heroSvg"></svg>
+  <div class="venue"><span class="pill">Melbourne Econometrics Workshop 2026</span></div>
+  <div class="left">
+    <div class="kicker">Bull &amp; bear regimes from price charts</div>
+    <h1 style="margin-top:26px">Imag<span class="in">(in)</span>ing the<br>Bull and Bear Markets</h1>
+    <div class="rule"></div>
+    <div class="authors">
+      <div class="au">John Maheu<span>McMaster University</span></div>
+      <div class="au">Yong Song<span>University of Melbourne</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= S2 CENTURY ======================= -->
+<section class="slide" id="s2">
+  <div class="head">
+    <div class="kicker">Pagan &amp; Sossounov (2003) dating · weekly S&amp;P 500</div>
+    <h2>A century of bulls and bears</h2>
+  </div>
+  <div id="s2stats" style="position:absolute;left:96px;top:208px;display:flex;gap:64px">
+    <div class="stat"><div class="v num" id="s2n">5,104</div><div class="k">weeks, 1928 – 2025</div></div>
+    <div class="stat" data-step="1" style="--d:.1s"><div class="v num" style="color:var(--bullInk)" id="s2bull">25</div><div class="k">bull markets</div></div>
+    <div class="stat" data-step="1" style="--d:.25s"><div class="v num" style="color:var(--bearInk)" id="s2bear">24</div><div class="k">bear markets (shaded)</div></div>
+  </div>
+  <div id="s2chart" style="position:absolute;left:66px;top:330px;width:1470px;height:500px"></div>
+  <div class="foot">Log scale. Hover for the date, close and phase.</div>
+</section>
+
+<!-- ======================= S3 PROBLEM ======================= -->
+<section class="slide" id="s3">
+  <div class="head">
+    <div class="kicker">The identification problem</div>
+    <h2>High-frequency noise blurs low-frequency regimes</h2>
+  </div>
+  <div class="colL" style="width:700px;top:236px">
+    <ul class="list sm">
+      <li>Model-based inference uses Markov switching <span class="cite">(Hamilton 1989; Maheu &amp; McCurdy 2000)</span>, comparing regime dating with return dynamics <span class="cite">(Kole &amp; van Dijk 2017)</span>.</li>
+      <li><b>Frequency mismatch:</b> regimes span years; returns arrive daily or weekly.</li>
+      <li style="margin-left:28px;font-size:20px">Volatility spikes blur persistent phases.</li>
+      <li style="margin-left:28px;font-size:20px">Studies retreat to monthly data <span class="cite">(Liu, Maheu &amp; Song 2024)</span> or add subcycles <span class="cite">(Maheu, McCurdy &amp; Song 2012)</span>.</li>
+    </ul>
+  </div>
+  <div id="s3chart" style="position:absolute;left:840px;top:236px;width:680px;height:330px"></div>
+  <div style="position:absolute;left:96px;right:96px;top:612px">
+    <div class="kicker" data-step="1" style="margin-bottom:18px">Our approach</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+      <div class="card" data-step="1" style="--d:.05s;padding:22px 24px"><div class="gold" style="font:600 15px 'JetBrains Mono'">01</div><div style="font-size:23px;font-weight:650;margin-top:8px">Extract information from images</div></div>
+      <div class="card" data-step="1" style="--d:.15s;padding:22px 24px"><div class="gold" style="font:600 15px 'JetBrains Mono'">02</div><div style="font-size:23px;font-weight:650;margin-top:8px">Move <i>time-series</i> modelling into <i>data</i> construction</div></div>
+      <div class="card" data-step="1" style="--d:.25s;padding:22px 24px"><div class="gold" style="font:600 15px 'JetBrains Mono'">03</div><div style="font-size:23px;font-weight:650;margin-top:8px">A new method, an alternative to Markov switching</div></div>
+      <div class="card" data-step="1" style="--d:.35s;padding:22px 24px"><div class="gold" style="font:600 15px 'JetBrains Mono'">04</div><div style="font-size:23px;font-weight:650;margin-top:8px">Mimic how humans read charts</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= S4 CANDLES ======================= -->
+<section class="slide" id="s4">
+  <div class="head">
+    <div class="kicker">Data construction</div>
+    <h2>One chart holds the entire price history</h2>
+  </div>
+  <div class="colL" style="width:560px;top:236px">
+    <ul class="list sm">
+      <li>Target: the PS bull indicator \(y_t \in \{0,1\}\).</li>
+      <li>Plot weekly open, high, low and close up to \(t-1\) <span class="cite">(Jiang, Kelly &amp; Xiu 2023)</span>: green up, red down, no axes or margins.</li>
+      <li>The full observed history enters one image, with no lag cutoff.</li>
+    </ul>
+    <div id="s4anat" style="margin-top:12px;width:560px;height:250px"></div>
+  </div>
+  <div style="position:absolute;left:720px;top:236px;width:790px">
+    <div class="paper" id="s4paper" style="width:790px;height:469px">
+      <img src="img/t1000.webp" id="s4img" alt="Candlestick chart for week t = 1000" style="width:100%;height:100%;display:block;clip-path:inset(0 100% 0 0);transition:clip-path 2.6s cubic-bezier(.45,.05,.3,1)">
+    </div>
+    <div class="mute" style="margin-top:14px;font-size:17px" id="s4cap"></div>
+  </div>
+</section>
+
+<!-- ======================= S5 DINOv3 ======================= -->
+<section class="slide" id="s5">
+  <div class="head">
+    <div class="kicker">Representation</div>
+    <h2>A frozen vision model reads the chart</h2>
+  </div>
+  <div style="position:absolute;left:96px;right:96px;top:206px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
+    <div class="card" style="padding:18px 22px;font-size:19px;line-height:1.4">Vision Transformer, self-supervised on <b class="gold">1.7 billion</b> natural images <span class="cite">(Siméoni et al. 2025)</span></div>
+    <div class="card" style="padding:18px 22px;font-size:19px;line-height:1.4">Frozen ViT-B/16 backbone, <b class="gold">86M</b> parameters: <b>no fine-tuning</b> on financial charts</div>
+    <div class="card" style="padding:18px 22px;font-size:19px;line-height:1.4">\(224\times224\) RGB \(\to 14\times14 = 196\) patches \(\to\) <span style="font-family:'JetBrains Mono';font-size:.9em">[CLS]</span> embedding \(x_t\in\mathbb{R}^{768}\)</div>
+  </div>
+  <div id="s5stage" style="position:absolute;left:96px;top:352px;width:1408px;height:470px"></div>
+</section>
+
+<!-- ======================= S6 FOUR WINDOWS ======================= -->
+<section class="slide" id="s6">
+  <div class="head">
+    <div class="kicker">Multi-window design</div>
+    <h2>Zoom out for the trend, zoom in for the detail</h2>
+  </div>
+  <div class="colL" style="width:500px;top:228px">
+    <ul class="list sm">
+      <li>An expanding \(224\times224\) chart squeezes up to <b class="gold">22.78</b> weekly candles into each pixel column.</li>
+      <li>Nested chart spans inspired by HAR <span class="cite">(Corsi 2009)</span>:<br><span class="mute">expanding full history + rolling 10-, 5- and 1-year windows.</span></li>
+      <li><b>4,584</b> weekly chart sets, each ending at <span style="white-space:nowrap">\(t-1\).</span></li>
+    </ul>
+    <div data-step="3" class="pill" style="margin-top:10px;color:var(--gold);border-color:var(--gold)">Showing the 224 × 224 inputs DINOv3 actually sees</div>
+  </div>
+  <div id="s6stage" style="position:absolute;left:640px;top:220px;width:880px;height:620px"></div>
+</section>
+
+<!-- ======================= S7 LASSO ======================= -->
+<section class="slide" id="s7">
+  <div class="head">
+    <div class="kicker">Classifier</div>
+    <h2>A static LASSO logit with no explicit dynamics</h2>
+  </div>
+  <div style="position:absolute;left:96px;top:214px;width:1408px;font-size:27px;text-align:center" class="card" id="s7eq">
+    <div style="padding:8px 20px">\[P\left(y_t = 1 \mid \boldsymbol{x}^{\text{MW}}_t\right)=\frac{\exp\left(\boldsymbol{\beta}^{\text{MW}\prime}\boldsymbol{x}^{\text{MW}}_t\right)}{1+\exp\left(\boldsymbol{\beta}^{\text{MW}\prime}\boldsymbol{x}^{\text{MW}}_t\right)},\qquad \boldsymbol{x}^{\text{MW}}_t=\big[\,x^{\text{full}}_t,\;x^{10y}_t,\;x^{5y}_t,\;x^{1y}_t\,\big]\]</div>
+  </div>
+  <div id="s7stack" style="position:absolute;left:96px;top:430px;width:820px;height:400px"></div>
+  <div style="position:absolute;left:980px;top:452px;width:530px">
+    <ul class="list sm">
+      <li data-step="1">5-fold CV LASSO <span class="cite">(Tibshirani 1996)</span> keeps <b class="c-mw">2,772 of 3,072</b> slopes (100% in-sample fit).</li>
+      <li data-step="2">Single-window LR uses only the expanding-chart embedding \(x_t\): <b class="c-lr">643 of 768</b> slopes kept.</li>
+      <li data-step="3">No lags of \(y_t\) or returns enter. Forecasts are recursive and out of sample.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= S8 MS ======================= -->
+<section class="slide" id="s8">
+  <div class="head">
+    <div class="kicker">Benchmark</div>
+    <h2>Two-regime Markov switching</h2>
+  </div>
+  <div class="card" style="position:absolute;left:96px;top:222px;width:1408px;padding:22px 30px;font-size:30px;text-align:center">
+    \[r_t \mid s_t \sim N\!\left(\mu_{s_t},\sigma^2_{s_t}\right),\qquad \mu_0<0<\mu_1,\qquad p_{jj}=P(s_t=j\mid s_{t-1}=j)\]
+  </div>
+  <div class="colL" style="top:400px;width:640px">
+    <ul class="list sm">
+      <li>Two regimes \(s_t\in\{0,1\}\) on weekly returns <span class="cite">(Hamilton 1989)</span>.</li>
+      <li>MAP estimation with \(\text{Beta}(19,1)\) persistence priors and recursive filtering <span class="cite">(Kim &amp; Nelson 1999)</span>.</li>
+    </ul>
+    <div id="s8dens" style="width:640px;height:250px;margin-top:6px"></div>
+  </div>
+  <div style="position:absolute;left:800px;top:400px;width:704px" data-step="1">
+    <div class="kicker" style="margin-bottom:14px">Recursive out-of-sample design · all models</div>
+    <div id="s8tl" style="width:704px;height:230px"></div>
+    <ul class="list sm" style="margin-top:8px">
+      <li>Initial training sample of 520 observations; re-estimate every 52 weeks, forecast \(P(\text{bull}\mid\mathcal{I}_{1:t-1})\) every week.</li>
+      <li>Common evaluation window: <b>4,064 weeks</b> (December 1947 – October 2025).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= S9 ACCURACY ======================= -->
+<section class="slide" id="s9">
+  <div class="head">
+    <div class="kicker">Out of sample · 4,064 weeks · Dec 1947 – Oct 2025</div>
+    <h2>MW-LR clears the Always-Bull accuracy hurdle</h2>
+  </div>
+  <div id="s9dots" style="position:absolute;left:96px;top:222px;width:640px;height:300px"></div>
+  <div id="s9bars" style="position:absolute;left:800px;top:222px;width:704px;height:300px"></div>
+  <div id="s9strips" data-step="2" class="fx-fade" style="position:absolute;left:96px;top:556px;width:1408px;height:250px"></div>
+  <div class="foot" data-step="1" style="color:var(--ink2);font-size:19px">MW-LR more than doubles Markov-switching bear detection (<b class="c-mw">548</b> vs <b class="c-ms">254</b>) at similar bull recall.</div>
+</section>
+
+<!-- ======================= S10 RETURNS ======================= -->
+<section class="slide" id="s10">
+  <div class="head">
+    <div class="kicker">Market timing · out of sample</div>
+    <h2>Highest Sharpe ratio at the buy-and-hold return</h2>
+  </div>
+  <div id="s10chart" style="position:absolute;left:66px;top:222px;width:900px;height:560px"></div>
+  <div style="position:absolute;left:1010px;top:250px;width:500px">
+    <table class="t" id="s10tab">
+      <thead><tr><th>Strategy</th><th>Ann. return</th><th>Sharpe</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="mute" style="font-size:16px;margin-top:22px;line-height:1.5">Hold the index when the model predicts bull (\(P>0.5\)), otherwise cash at zero return; no transaction costs; weekly log returns.</div>
+  </div>
+  <div class="foot">Wealth of $1 invested at the start of the evaluation window (log scale). Hover to compare.</div>
+</section>
+
+<!-- ======================= S11 CRRA ======================= -->
+<section class="slide" id="s11">
+  <div class="head">
+    <div class="kicker">Utility-based evaluation</div>
+    <h2>MW-LR earns positive fees across all risk preferences</h2>
+  </div>
+  <div class="colL" style="width:470px;top:240px">
+    <ul class="list sm">
+      <li>Annualised CRRA fee \(\Delta\) (bps) a buy-and-hold investor would pay to switch, \(\gamma\in[1,10]\) <span class="cite">(Mehra &amp; Prescott 1985; Liu, Maheu &amp; Song 2024)</span>.</li>
+      <li data-step="1">Buy-and-hold beats single-window LR below \(\gamma = 3.49\) and MS below \(\gamma = 3.95\).</li>
+      <li data-step="2">MW-LR fee is positive throughout: <b class="c-mw">1.26</b> bps (\(\gamma=1\)), <b class="c-mw">146.09</b> (\(\gamma=5\)), <b class="c-mw">348.18</b> (\(\gamma=10\)).</li>
+    </ul>
+  </div>
+  <div id="s11chart" style="position:absolute;left:600px;top:226px;width:920px;height:580px"></div>
+</section>
+
+<!-- ======================= S12 DRAWDOWN ======================= -->
+<section class="slide" id="s12">
+  <div class="head">
+    <div class="kicker">Downside protection</div>
+    <h2>MW-LR caps drawdowns in major bear markets</h2>
+  </div>
+  <div style="position:absolute;left:96px;top:212px;display:flex;gap:56px" id="s12stats">
+    <div class="stat"><div class="v num c-mw">−41.28%</div><div class="k">MW-LR max drawdown (2003)</div></div>
+    <div class="stat"><div class="v num c-ms">−41.95%</div><div class="k">Markov switching (2003)</div></div>
+    <div class="stat"><div class="v num c-bh">−56.24%</div><div class="k">Buy-and-hold</div></div>
+    <div class="stat" data-step="1"><div class="v num c-lr">−61.80%</div><div class="k">Single-window LR, 2007–2010</div></div>
+    <div class="stat" data-step="1" style="--d:.2s"><div class="v num gold">−17.05%</div><div class="k">MW-LR, 2007–2010: zooming in helps</div></div>
+  </div>
+  <div id="s12chart" style="position:absolute;left:66px;top:330px;width:1470px;height:480px"></div>
+</section>
+
+<!-- ======================= S13 DAILY ======================= -->
+<section class="slide" id="s13">
+  <div class="head">
+    <div class="kicker">Daily frequency</div>
+    <h2>MW-LR keeps its advantage on daily candlesticks</h2>
+  </div>
+  <div class="mute" style="position:absolute;left:96px;top:212px;font-size:21px">Daily S&amp;P 500, 1962–2026 (16,324 days); forecasts 1982–2026 (11,284 days, refit yearly).</div>
+  <div style="position:absolute;left:96px;top:276px;width:900px">
+    <table class="t" id="s13tab">
+      <thead><tr><th>Strategy</th><th>Accuracy</th><th>Ann. return</th><th>Sharpe</th><th>Max drawdown</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div style="position:absolute;left:1070px;top:262px;width:440px" data-step="1">
+    <div class="kicker" style="margin-bottom:18px">What DINOv3 sees on the last day</div>
+    <div style="display:flex;gap:24px">
+      <div><div class="paper" style="width:200px;height:200px"><img src="img/daily_full_224.png" alt="" style="width:200px;height:200px;image-rendering:pixelated;display:block"></div>
+        <div style="margin-top:10px;font-size:16px;line-height:1.35"><b class="gold" style="font-size:26px">72.87</b><br><span class="mute">candles per pixel column, expanding</span></div></div>
+      <div><div class="paper" style="width:200px;height:200px"><img src="img/daily_w1_224.png" alt="" style="width:200px;height:200px;image-rendering:pixelated;display:block"></div>
+        <div style="margin-top:10px;font-size:16px;line-height:1.35"><b class="c-mw" style="font-size:26px">1.1</b><br><span class="mute">candles per pixel column, 1-year</span></div></div>
+    </div>
+  </div>
+  <div class="foot" data-step="1" style="font-size:19px;color:var(--ink2)">Expanding charts compress 72.87 daily candles into each pixel column, which hurts single-window LR; the 1-year window brings this back to 1.1.</div>
+</section>
+
+<!-- ======================= S14 MS DAILY ======================= -->
+<section class="slide" id="s14">
+  <div class="head">
+    <div class="kicker">Why the benchmark struggles</div>
+    <h2 style="font-size:44px">Markov switching mistakes daily volatility for bear regimes</h2>
+  </div>
+  <div style="position:absolute;left:96px;top:226px;width:430px;display:grid;grid-template-columns:1fr;gap:16px">
+    <div class="card" style="padding:16px 20px"><div class="mute" style="font-size:15px">Volatility clustering</div><div style="font-size:24px;margin-top:4px">\(\sigma_0 = 1.88\%\) vs \(\sigma_1 = 0.72\%\)</div></div>
+    <div class="card" style="padding:16px 20px"><div class="mute" style="font-size:15px">Mean bear duration</div><div style="font-size:24px;margin-top:4px"><b class="c-ms">36.08</b> MS days vs <b>289.43</b> PS days</div></div>
+    <div class="card" style="padding:16px 20px" data-step="1"><div class="mute" style="font-size:15px">Switches (break-even cost)</div><div style="font-size:24px;margin-top:4px"><b class="c-ms">514</b> MS (4.99 bps) vs <b class="c-mw">321</b> MW-LR (15.39 bps)</div></div>
+    <div class="card" style="padding:16px 20px" data-step="2"><div class="mute" style="font-size:15px">1982–2025, weekly → daily accuracy</div><div style="font-size:24px;margin-top:4px">MW-LR <b class="c-mw">82.52% → 85.56%</b><br>MS <b class="c-ms" id="s14msacc"></b></div></div>
+  </div>
+  <div id="s14chart" style="position:absolute;left:590px;top:218px;width:930px;height:340px"></div>
+  <div id="s14strips" data-step="1" class="fx-fade" style="position:absolute;left:590px;top:580px;width:930px;height:240px"></div>
+</section>
+
+<!-- ======================= S15 ROBUST ======================= -->
+<section class="slide" id="s15">
+  <div class="head">
+    <div class="kicker">Robustness</div>
+    <h2>The signal survives colour changes and beats a placebo</h2>
+  </div>
+  <div id="s15colors" style="position:absolute;left:96px;top:214px;width:1408px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px"></div>
+  <div style="position:absolute;left:96px;top:600px;width:1408px;font-size:19px;color:var(--ink2)" data-step="1">
+    US–Chinese embedding cosine similarity averages <b class="gold">0.994</b>. Colour helps, yet every variant beats Always Bull (73.52%) and Markov switching (71.38%) in accuracy.
+  </div>
+  <div style="position:absolute;left:96px;top:664px;width:1408px;display:flex;gap:30px;align-items:center" data-step="2">
+    <div style="display:flex;gap:10px" id="s15movie"></div>
+    <div style="flex:1">
+      <div class="kicker" style="margin-bottom:10px">Placebo · movie frames instead of charts</div>
+      <div style="font-size:20px;line-height:1.45;color:var(--ink2)">Embeddings of a long take from <a href="https://www.youtube.com/watch?v=cbqv1kbsNUY" style="color:var(--gold)"><i>007: Spectre</i> (2015)</a> drop to <b class="c-ms">6.14%</b> return and <b class="c-ms">0.48</b> Sharpe, vs <b>7.33%</b> and <b>0.53</b> for single-window LR (4,104 weeks).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= S16 ATTENTION ======================= -->
+<section class="slide" id="s16">
+  <div class="head">
+    <div class="kicker">Inside the encoder</div>
+    <h2 style="font-size:44px">Attention tracks candlesticks; predictions use global shape</h2>
+  </div>
+  <div style="position:absolute;left:96px;top:226px;width:880px">
+    <div class="paper" style="width:880px;height:522px;background:#000"><img id="s16img" src="img/attn_12.webp" alt="[CLS] attention map" style="width:100%;height:100%;display:block"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:16px">
+      <span class="pill" id="s16lab" style="color:var(--gold);border-color:var(--gold);min-width:150px;justify-content:center">Layer 12 / 12</span>
+      <div id="s16dots" style="display:flex;gap:6px"></div>
+      <span class="faint" style="font-size:14px;margin-left:auto">Brighter = more [CLS] attention</span>
+    </div>
+  </div>
+  <div style="position:absolute;left:1040px;top:240px;width:470px">
+    <ul class="list sm">
+      <li>Final-layer <span style="font-family:'JetBrains Mono';font-size:.9em">[CLS]</span> attention tracks candlestick patches, not blank canvas.</li>
+      <li data-step="1">At \(t = 3000\), MW-LR pixel saliency \(\partial P(y_t=1\mid\text{image})/\partial\,\text{pixel}\) <span class="cite">(Simonyan et al. 2013)</span> peaks at only \(\sim 5\times10^{-11}\).</li>
+      <li data-step="1">No single pixel drives the call: the classifier responds to the overall shape of the chart.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= S17 CONCLUSION ======================= -->
+<section class="slide" id="s17">
+  <div class="head">
+    <div class="kicker">Conclusion</div>
+    <h2>Reading regimes the way an analyst reads a chart</h2>
+  </div>
+  <div style="position:absolute;left:96px;right:96px;top:250px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+    <div class="card" data-step="0" style="padding:30px 30px 34px"><div class="gold" style="font:600 15px 'JetBrains Mono'">01 · REPRESENT</div><div style="font-size:26px;line-height:1.35;margin-top:14px;font-weight:600">Frozen DINOv3 chart embeddings filter return noise without fine-tuning.</div></div>
+    <div class="card" data-step="1" style="padding:30px 30px 34px"><div class="gold" style="font:600 15px 'JetBrains Mono'">02 · ZOOM</div><div style="font-size:26px;line-height:1.35;margin-top:14px;font-weight:600">Four nested chart windows pair the decadal trend with recent detail in a static LASSO logit.</div></div>
+    <div class="card" data-step="2" style="padding:30px 30px 34px"><div class="gold" style="font:600 15px 'JetBrains Mono'">03 · PREDICT</div><div style="font-size:26px;line-height:1.35;margin-top:14px;font-weight:600">Out of sample, MW-LR beats Always Bull and Markov switching, weekly and daily.</div></div>
+  </div>
+  <div data-step="3" style="position:absolute;left:96px;right:96px;top:560px" class="card">
+    <div style="padding:26px 32px;display:flex;gap:40px;align-items:center">
+      <div class="kicker" style="white-space:nowrap">Next steps</div>
+      <div style="font-size:23px;color:var(--ink2);line-height:1.45">Window selection · ensembles pairing MW-LR bear recall with Markov-switching bull recall</div>
+    </div>
+  </div>
+  <div data-step="3" style="position:absolute;left:96px;bottom:80px;font-size:44px;font-weight:750;letter-spacing:-.02em">Thank you<span class="gold">.</span></div>
+</section>
+
+<!-- ======================= S18 REFERENCES ======================= -->
+<section class="slide" id="s18">
+  <div class="head">
+    <div class="kicker">Appendix</div>
+    <h2>References</h2>
+  </div>
+  <div style="position:absolute;left:96px;right:96px;top:200px;columns:2;column-gap:56px;font-size:15.5px;line-height:1.45;color:var(--ink2)" id="refs">
+    <p>Corsi, F. (2009). A simple approximate long-memory model of realized volatility. <i>Journal of Financial Econometrics</i>, 7(2), 174–196.</p>
+    <p>Hamilton, J. D. (1989). A new approach to the economic analysis of nonstationary time series and the business cycle. <i>Econometrica</i>, 57(2), 357–384.</p>
+    <p>Jiang, J., Kelly, B., &amp; Xiu, D. (2023). (Re-)Imag(in)ing price trends. <i>The Journal of Finance</i>, 78(6), 3193–3249.</p>
+    <p>Kim, C.-J., &amp; Nelson, C. R. (1999). <i>State-Space Models with Regime Switching: Classical and Gibbs-Sampling Approaches with Applications</i>. MIT Press.</p>
+    <p>Kole, E., &amp; Van Dijk, D. (2017). How to identify and forecast bull and bear markets? <i>Journal of Applied Econometrics</i>, 32(1), 120–139.</p>
+    <p>Liu, J., Maheu, J. M., &amp; Song, Y. (2024). Identification and forecasting of bull and bear markets using multivariate returns. <i>Journal of Applied Econometrics</i>, 39(5), 723–745.</p>
+    <p>Maheu, J. M., &amp; McCurdy, T. H. (2000). Identifying bull and bear markets in stock returns. <i>Journal of Business &amp; Economic Statistics</i>, 18(1), 100–112.</p>
+    <p>Maheu, J. M., McCurdy, T. H., &amp; Song, Y. (2012). Components of bull and bear markets: Bull corrections and bear rallies. <i>Journal of Business &amp; Economic Statistics</i>, 30(3), 391–403.</p>
+    <p>Mehra, R., &amp; Prescott, E. C. (1985). The equity premium: A puzzle. <i>Journal of Monetary Economics</i>, 15(2), 145–161.</p>
+    <p>Pagan, A. R., &amp; Sossounov, K. A. (2003). A simple framework for analysing bull and bear markets. <i>Journal of Applied Econometrics</i>, 18(1), 23–46.</p>
+    <p>Siméoni, O., Vo, H. V., Seitzer, M., et al. (2025). DINOv3. arXiv:2508.10104.</p>
+    <p>Simonyan, K., Vedaldi, A., &amp; Zisserman, A. (2013). Deep inside convolutional networks: Visualising image classification models and saliency maps. arXiv:1312.6034.</p>
+    <p>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <i>Journal of the Royal Statistical Society Series B</i>, 58(1), 267–288.</p>
+  </div>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="hint"><kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> back · <kbd>F</kbd> full screen · <kbd>T</kbd> light / dark</div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/auto-render.min.js"></script>
+<script src="deck_data.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
