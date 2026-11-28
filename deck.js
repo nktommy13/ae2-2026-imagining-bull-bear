@@ -252,7 +252,7 @@ HOOK.s4 = {
 
 /* ===== S5 DINOv3 pipeline ===== */
 HOOK.s5 = {
-  steps: 3,
+  steps: 4,
   init() {
     const st = $('#s5stage'); st.style.position = 'absolute';
     const P = 24, S = P * 14, X0 = 10, Y0 = 50;
@@ -262,12 +262,12 @@ HOOK.s5 = {
       <div id="s5patches" style="position:absolute;left:0;top:0"></div>
       <div id="s5tokLab" style="position:absolute;left:440px;top:${Y0 + 230}px;width:220px;text-align:center;font-size:17px;opacity:0;transition:opacity .5s" class="mute">196 patch tokens<br>(16 × 16 pixels each)</div>
       <div id="s5enc" style="position:absolute;left:720px;top:${Y0 + 40}px;width:250px;height:250px;border-radius:22px;border:1.5px solid var(--line2);
-           background:linear-gradient(160deg,color-mix(in srgb,var(--lr) 26%,transparent),color-mix(in srgb,var(--mw) 18%,transparent));display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:.25;transition:opacity .6s, box-shadow .8s">
+           background:linear-gradient(160deg,color-mix(in srgb,var(--lr) 26%,transparent),color-mix(in srgb,var(--mw) 18%,transparent));display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;transform:scale(.9);transition:opacity .6s, transform .7s cubic-bezier(.2,.75,.2,1), box-shadow .8s">
         <div style="font-size:15px;letter-spacing:.14em;color:var(--mute);font-family:'JetBrains Mono'">FROZEN</div>
         <div style="font-size:28px;font-weight:700;margin:8px 0">Transformer<br>encoder</div>
         <div style="font-size:16px;color:var(--ink2)">ViT-B/16 · 12 layers</div>
       </div>
-      <div id="s5embLab" style="position:absolute;left:1060px;top:${Y0 + S + 14}px;width:340px;text-align:center;font-size:17px;opacity:0;transition:opacity .5s" class="mute">[CLS] embedding \\(x_t \\in \\mathbb{R}^{768}\\)<br><span class="faint" style="font-size:14px">actual values for <i>t</i> = 1000, 24 × 32 grid</span></div>`);
+      <div id="s5embLab" style="position:absolute;left:1060px;top:${Y0 + S + 14}px;width:340px;text-align:center;font-size:17px;opacity:0;transition:opacity .5s" class="mute">[CLS] embedding \\(x_t \\in \\mathbb{R}^{768}\\)<br><span class="faint" style="font-size:14px">actual values for <i>t</i> = 1000 (768 entries)</span></div>`);
     renderMathInElement($('#s5embLab'), { delimiters: [{ left: '\\(', right: '\\)', display: false }] });
     // arrows
     const svg = d3.select(st).append('svg').attr('width', 1408).attr('height', 470).style('position', 'absolute').style('left', 0).style('top', 0).style('pointer-events', 'none').style('overflow', 'visible');
@@ -297,28 +297,40 @@ HOOK.s5 = {
       host.appendChild(d); this.patches.push({ d, r, c, x: X0 + c * P, y: Y0 + r * P });
     }
     this.geo = { X0, Y0, S, P };
-    // embedding heatmap: 24 x 32 grid of the real 768-d vector
-    const e = D.x1000, mx = d3.max(e.map(Math.abs));
-    const hm = svg.append('g').attr('transform', `translate(1060,${Y0 + (S - 24 * 10.6) / 2})`);
-    this.cells = hm.selectAll('rect').data(e).join('rect')
-      .attr('x', (v, i) => (i % 32) * 10.6).attr('y', (v, i) => Math.floor(i / 32) * 10.6).attr('width', 9.6).attr('height', 9.6).attr('rx', 1.5).style('opacity', 0);
-    const paint = () => {
-      const lightMode = root.dataset.theme === 'light';
-      const sc = d3.scaleDiverging([-mx, 0, mx], d3.interpolateRgbBasis(lightMode ? ['#3e63dd', '#e4e7ee', '#c98a00'] : ['#6a82ea', '#2a3244', '#e9c46a']));
-      this.cells.style('fill', v => sc(v));
-    };
-    paint(); themeHooks.push(paint);
+    // [CLS] embedding as a column vector: 768 real entries, each a signed bar (top = entry 1)
+    const e = D.x1000, mx = d3.max(e.map(Math.abs)), n = e.length;
+    const vx = 1180, half = 58, vy0 = Y0 + 4, vy1 = Y0 + S - 4, dy = (vy1 - vy0) / (n - 1);
+    const vec = svg.append('g').style('opacity', 0);
+    const br = (x, dir) => vec.append('path').attr('d', `M${x + dir * 10},${Y0 - 6} H${x} V${Y0 + S + 6} H${x + dir * 10}`)
+      .style('fill', 'none').style('stroke', 'var(--ink2)').style('stroke-width', 2);
+    br(vx - half - 14, 1); br(vx + half + 14, -1);
+    vec.append('line').attr('x1', vx).attr('x2', vx).attr('y1', vy0).attr('y2', vy1).style('stroke', 'var(--line2)');
+    this.bars = vec.append('g').selectAll('line').data(e).join('line')
+      .attr('x1', vx).attr('x2', vx).attr('y1', (v, i) => vy0 + i * dy).attr('y2', (v, i) => vy0 + i * dy)
+      .style('stroke', v => v >= 0 ? 'var(--gold)' : 'var(--lr)').style('stroke-width', 0.9);
+    this.vec = vec; this.vx = vx; this.vscale = v => vx + v / mx * half;
+    vec.append('text').attr('x', vx - half - 22).attr('y', vy0 + 5).attr('text-anchor', 'end').style('font-size', '13px').style('fill', 'var(--faint)').text('1');
+    vec.append('text').attr('x', vx - half - 22).attr('y', vy1 + 4).attr('text-anchor', 'end').style('font-size', '13px').style('fill', 'var(--faint)').text('768');
+    const f3 = v => MINUS(v.toFixed(3));
+    const rows = [[1, e[0]], [2, e[1]], [3, e[2]], null, [768, e[767]]];
+    const sub = k => String(k).split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+    rows.forEach((r, k) => {
+      const yy = k < 3 ? Y0 + 16 + k * 22 : k === 3 ? Y0 + S / 2 : Y0 + S - 6;
+      vec.append('text').attr('x', vx + half + 30).attr('y', yy).style('font-size', '14px').style('font-family', 'JetBrains Mono, monospace')
+        .style('fill', 'var(--ink2)').text(r ? `x${sub(r[0])} = ${f3(r[1])}` : '⋮');
+    });
   },
   step(s) {
     const { X0, Y0, P } = this.geo;
     this.grid.transition().duration(DUR(500)).style('opacity', s === 1 ? .9 : 0);
     this.a1.transition().duration(DUR(400)).style('opacity', s >= 2 ? 1 : 0);
-    this.a2.transition().delay(DUR(s >= 3 ? 200 : 0)).duration(DUR(400)).style('opacity', s >= 3 ? 1 : 0);
-    this.a3.transition().delay(DUR(s >= 3 ? 1300 : 0)).duration(DUR(400)).style('opacity', s >= 3 ? 1 : 0);
+    this.a2.transition().delay(DUR(s >= 3 ? 300 : 0)).duration(DUR(400)).style('opacity', s >= 3 ? 1 : 0);
+    this.a3.transition().duration(DUR(400)).style('opacity', s >= 4 ? 1 : 0);
     $('#s5tokLab').style.opacity = s >= 2 ? 1 : 0;
-    $('#s5enc').style.opacity = s >= 3 ? 1 : .25;
+    $('#s5enc').style.opacity = s >= 3 ? 1 : 0;
+    $('#s5enc').style.transform = s >= 3 ? 'none' : 'scale(.9)';
     $('#s5enc').style.boxShadow = s >= 3 ? '0 0 60px color-mix(in srgb,var(--mw) 45%,transparent)' : 'none';
-    $('#s5embLab').style.opacity = s >= 3 ? 1 : 0;
+    $('#s5embLab').style.opacity = s >= 4 ? 1 : 0;
     this.patches.forEach(p => {
       let tx = 0, ty = 0, sc = 1, op = 0;
       if (s === 2) { tx = 440 + p.c * 15.5 - p.x; ty = Y0 + 10 + p.r * 15.5 - p.y; sc = 0.5; op = 1; }
@@ -327,7 +339,9 @@ HOOK.s5 = {
       p.d.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
       p.d.style.opacity = op;
     });
-    this.cells.interrupt().transition().delay((v, i) => s >= 3 ? DUR(1400 + i * 1.6) : 0).duration(DUR(250)).style('opacity', s >= 3 ? 1 : 0);
+    this.vec.interrupt().transition().duration(DUR(300)).style('opacity', s >= 4 ? 1 : 0);
+    this.bars.interrupt().transition().delay((v, i) => s >= 4 ? DUR(200 + i * 1.8) : 0).duration(DUR(300))
+      .attr('x2', v => s >= 4 ? this.vscale(v) : this.vx);
   }
 };
 
