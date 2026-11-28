@@ -79,7 +79,10 @@ b,strong{font-weight:650}
 
 /* chrome */
 #progress{position:fixed;left:0;bottom:0;height:3px;width:0;z-index:9;background:linear-gradient(90deg,var(--lr),var(--mw),var(--gold));transition:width .6s cubic-bezier(.2,.7,.2,1)}
-#counter{position:fixed;right:24px;bottom:14px;z-index:9;font:600 13px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.1em}
+#counter{position:fixed;right:20px;bottom:10px;z-index:9;font:600 13px "JetBrains Mono",monospace;color:var(--faint);letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+#pageIn{width:40px;height:24px;padding:0;text-align:center;font:600 13px "JetBrains Mono",monospace;color:var(--mute);background:transparent;border:1px solid var(--line2);border-radius:6px;outline:none;transition:border-color .2s,color .2s,background .2s}
+#pageIn:hover{color:var(--ink);border-color:var(--faint)}
+#pageIn:focus{color:var(--ink);border-color:var(--gold);background:var(--bg2)}
 #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;font-size:13px;color:var(--faint);transition:opacity 1s;white-space:nowrap}
 #hint kbd{font-family:inherit;border:1px solid var(--line2);border-radius:5px;padding:1px 6px;margin:0 2px}
 
@@ -481,13 +484,13 @@ table.t td.best{color:var(--gold);font-weight:700}
 
 </div>
 <div id="progress"></div>
-<div id="counter"></div>
-<div id="hint"><kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> back · <kbd>F</kbd> full screen · <kbd>T</kbd> light / dark</div>
+<div id="counter"><input id="pageIn" type="text" inputmode="numeric" autocomplete="off" aria-label="Go to slide" title="Type a slide number and press Enter (shortcut: G)"><span id="pageTot"></span></div>
+<div id="hint"><kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> back · <kbd>F</kbd> full screen · <kbd>T</kbd> light / dark · <kbd>G</kbd> go to slide</div>
 
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/katex.min.js"></script>
 <script src="vendor/auto-render.min.js"></script>
-<script src="deck_data.js?v=c9200fd2"></script>
-<script src="deck.js?v=c9200fd2"></script>
+<script src="deck_data.js?v=ea5030e2"></script>
+<script src="deck.js?v=ea5030e2"></script>
 </body>
 </html>

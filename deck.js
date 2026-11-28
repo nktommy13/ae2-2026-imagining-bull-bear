@@ -803,7 +803,8 @@ function applyStep() {
   $$('[data-step]', s).forEach(e => e.classList.toggle('shown', step >= +e.dataset.step));
   if (h && h.step) h.step(step);
   $('#progress').style.width = ((cur + (nSteps[cur] ? step / (nSteps[cur] + 1) : 0)) / (slides.length - 1) * 100) + '%';
-  $('#counter').textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+  if (document.activeElement !== pageIn) pageIn.value = cur + 1;
+  $('#pageTot').textContent = `/ ${slides.length}`;
   history.replaceState(null, '', `#/${cur + 1}${step ? '/' + step : ''}`);
 }
 function go(i, s = 0) {
@@ -824,7 +825,21 @@ function go(i, s = 0) {
 function next() { if (step < nSteps[cur]) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0); }
 function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, nSteps[cur - 1]); }
 let hintT = setTimeout(() => $('#hint').style.opacity = 0, 6000);
+/* page-jump box (bottom right): type a number, Enter jumps; Esc cancels; G focuses it */
+const pageIn = $('#pageIn');
+pageIn.addEventListener('focus', () => pageIn.select());
+pageIn.addEventListener('blur', () => { pageIn.value = cur + 1; });
+pageIn.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') {
+    const n = parseInt(pageIn.value, 10);
+    if (n >= 1 && n <= slides.length) go(n - 1, 0);
+    pageIn.blur();
+  } else if (e.key === 'Escape') pageIn.blur();
+});
 addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'g' || e.key === 'G') { e.preventDefault(); pageIn.focus(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
