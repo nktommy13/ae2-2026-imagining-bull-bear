@@ -106,11 +106,20 @@ HOOK.s1 = {
     this.area = svg.append('path').attr('d', d3.area().x(d => d[0]).y0(H).y1(d => d[1])(pts)).style('fill', 'url(#heroA)').style('opacity', 0);
     this.line = svg.append('path').attr('d', d3.line()(pts)).attr('class', 'ln').style('stroke', 'url(#heroG)').style('stroke-width', 2.2);
   },
-  enter() {
+  cycle() {  // draw the century, hold, fade out, repeat while the title slide is shown
+    this.line.interrupt('fade').style('opacity', 1);
     drawIn(this.line, 3200, 300);
-    this.area.style('opacity', 0).transition().delay(DUR(2200)).duration(DUR(1400)).style('opacity', 1);
-    this.bands.style('opacity', 0).transition().delay((d, i) => DUR(900 + i * 70)).duration(DUR(600)).style('opacity', .55);
-  }
+    this.area.interrupt().style('opacity', 0).transition().delay(DUR(2200)).duration(DUR(1400)).style('opacity', 1);
+    this.bands.interrupt().style('opacity', 0).transition().delay((d, i) => DUR(900 + i * 70)).duration(DUR(600)).style('opacity', .55);
+    if (STATIC) return;
+    this.t1 = setTimeout(() => {
+      [this.line, this.area].forEach(sel => sel.transition('fade').duration(900).style('opacity', 0));
+      this.bands.transition().duration(900).style('opacity', 0);
+      this.t2 = setTimeout(() => this.cycle(), 1200);
+    }, 8000);
+  },
+  enter() { this.leave(); this.cycle(); },
+  leave() { clearTimeout(this.t1); clearTimeout(this.t2); }
 };
 
 /* ===== S2 century ===== */
@@ -748,23 +757,32 @@ HOOK.s16 = {
     for (let k = 1; k <= 12; k++) {
       const b = document.createElement('button');
       Object.assign(b.style, { width: '26px', height: '26px', borderRadius: '6px', border: '1px solid var(--line2)', background: 'transparent', color: 'var(--mute)', font: '600 12px Inter', cursor: 'pointer' });
-      b.textContent = k; b.onclick = e => { e.stopPropagation(); this.stop(); this.show(k); };
+      b.textContent = k; b.onclick = e => { e.stopPropagation(); this.pause(); this.show(k); };
       dots.appendChild(b);
     }
+    const pb = this.pb = document.createElement('button');
+    Object.assign(pb.style, { marginLeft: '8px', height: '26px', padding: '0 10px', borderRadius: '6px', border: '1px solid var(--gold)', background: 'transparent', color: 'var(--gold)', font: '600 12px Inter', cursor: 'pointer' });
+    pb.onclick = e => { e.stopPropagation(); this.playing ? this.pause() : this.play(this.k % 12 + 1); };
+    dots.appendChild(pb);
   },
   show(k) {
+    this.k = k;
     $('#s16img').src = `img/attn_${String(k).padStart(2, '0')}.webp`;
     $('#s16lab').textContent = `Layer ${k} / 12`;
     $$('#s16dots button').forEach((b, i) => { b.style.background = i + 1 === k ? 'var(--gold)' : 'transparent'; b.style.color = i + 1 === k ? '#111' : 'var(--mute)'; });
   },
-  stop() { clearInterval(this.timer); },
-  enter() {
-    this.stop();
-    if (STATIC) { this.show(12); return; }
-    let k = 1; this.show(k);
-    this.timer = setInterval(() => { k++; this.show(k); if (k >= 12) this.stop(); }, 520);
+  // loop layers 1 → 12 with a longer hold on the final layer; layer buttons pause, ❚❚/▶ toggles
+  play(k = 1) {
+    clearTimeout(this.timer); this.playing = true; this.pb.textContent = '❚❚ Pause';
+    const tick = () => { this.show(this.k = k); const hold = k === 12 ? 2400 : k === 1 ? 900 : 520; k = k % 12 + 1; this.timer = setTimeout(tick, hold); };
+    tick();
   },
-  leave() { this.stop(); }
+  pause() { clearTimeout(this.timer); this.playing = false; if (this.pb) this.pb.textContent = '▶ Play'; },
+  enter() {
+    if (STATIC) { this.pause(); this.show(this.k = 12); return; }
+    this.play(1);
+  },
+  leave() { this.pause(); }
 };
 
 /* ---------------- engine ---------------- */
