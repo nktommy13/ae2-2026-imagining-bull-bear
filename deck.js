@@ -117,7 +117,7 @@ HOOK.s1 = {
 HOOK.s2 = {
   steps: 2,
   init() {
-    const W = 1470, H = 500, m = { l: 70, r: 24, t: 40, b: 36 }, w = D.weekly;
+    const W = 1470, H = 520, m = { l: 70, r: 24, t: 96, b: 36 }, w = D.weekly;
     const svg = svgIn('#s2chart', W, H);
     const x = d3.scaleLinear().domain(d3.extent(w.t)).range([m.l, W - m.r]);
     const y = d3.scaleLog().domain([d3.min(w.l) * 0.9, d3.max(w.h) * 1.1]).range([H - m.b, m.t]);
@@ -129,17 +129,28 @@ HOOK.s2 = {
       .attr('y', m.t).attr('height', H - m.b - m.t).style('opacity', 0);
     this.line = svg.append('path').attr('class', 'ln s-ink').style('stroke-width', 1.6)
       .attr('d', d3.line().x((d, i) => x(w.t[i])).y(d => y(d))(w.c));
-    // named bear markets (only if PS dates a bear there)
-    const probes = ['1930-06-01', '1974-06-01', '2001-06-01', '2008-06-01', '2022-06-01'];
+    // named episodes: each label is attached only if PS dates that week as a bear (row = label tier)
+    const events = [
+      ['1930-06-01', 'Great Depression', 0], ['1974-06-01', 'Oil crisis', 0], ['1987-10-19', 'Black Monday', 1],
+      ['2001-06-01', 'Dot-com bust', 0], ['2008-10-01', 'Global Financial Crisis', 1], ['2022-06-01', 'Inflation & rate hikes', 0]];
     const ann = [];
-    probes.forEach(pd => {
+    events.forEach(([pd, name, row]) => {
       const i = d3.bisectLeft(w.date, pd), ph = w.phases.find(p => p.s <= i && i <= p.e);
-      if (ph && !ph.bull) ann.push(ph);
+      if (ph && !ph.bull) ann.push({ ph, name, row });
     });
+    const yrs = p => { const a = w.date[p.s].slice(0, 4), b = w.date[p.e].slice(0, 4); return a === b ? a : `${a}–${b.slice(2)}`; };
     this.ann = svg.append('g').selectAll('g').data(ann).join('g').style('opacity', 0).call(g => {
-      g.append('text').attr('class', 'dlab').attr('text-anchor', 'middle').style('fill', 'var(--bearInk)')
-        .attr('x', p => (x(w.t[p.s]) + x(w.t[p.e])) / 2).attr('y', m.t - 12)
-        .text(p => { const a = w.date[p.s].slice(0, 4), b = w.date[p.e].slice(0, 4); return a === b ? a : `${a}–${b.slice(2)}`; });
+      const cx = d => (x(w.t[d.ph.s]) + x(w.t[d.ph.e + 1] ?? w.t[d.ph.e])) / 2;
+      const anchor = d => cx(d) > W - m.r - 90 ? 'end' : cx(d) < m.l + 90 ? 'start' : 'middle';
+      const ty = d => 16 + d.row * 42;
+      g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', d => ty(d) + 24).attr('y2', m.t)
+        .style('stroke', 'var(--bearInk)').style('stroke-width', 1).style('opacity', .6);
+      const lx = d => anchor(d) === 'end' ? cx(d) + 6 : anchor(d) === 'start' ? cx(d) - 6 : cx(d);
+      g.append('text').attr('x', lx).attr('y', ty).attr('text-anchor', anchor)
+        .call(t => {
+          t.append('tspan').attr('x', lx).style('fill', 'var(--bearInk)').style('font-weight', 650).style('font-size', '16px').text(d => d.name);
+          t.append('tspan').attr('x', lx).attr('dy', 18).style('fill', 'var(--mute)').style('font-size', '14px').text(d => yrs(d.ph));
+        });
     });
     // hover
     const tip = tipIn('#s2chart'), hair = svg.append('line').attr('class', 'xhair').attr('y1', m.t).attr('y2', H - m.b).style('opacity', 0);
